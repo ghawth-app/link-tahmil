@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0E3B3A">
+<title>لينك تحميل — نزّل أي فيديو من أي لينك</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --gold:#D4AF37;
+    --gold-light:#F0D77B;
+    --gold-deep:#A8862A;
+    --black:#050505;
+    --surface:#111111;
+    --surface-2:#171717;
+    --line:#2A2418;
+    --line-gold:rgba(212,175,55,.28);
+    --text:#F6F2E7;
+    --text-dim:#D8CFB8;
+    --muted:#9A917E;
+    --ok:#E0C25C;
+    --err:#E4573D;
+    --radius:20px;
+    --shadow:0 20px 60px rgba(0,0,0,.75);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
+    background:
+      radial-gradient(900px 520px at 88% -8%, rgba(212,175,55,.13) 0%, transparent 58%),
+      radial-gradient(760px 460px at 6% 108%, rgba(212,175,55,.07) 0%, transparent 62%),
+      var(--black);
+    color:var(--text);
+    min-height:100vh;
+    padding:0 0 48px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:680px;margin:0 auto;padding:0 18px}
+
+  /* ---------- header ---------- */
+  header{padding:32px 0 22px;text-align:center}
+  .logo{
+    width:76px;height:76px;margin:0 auto 15px;border-radius:22px;
+    background:linear-gradient(155deg,var(--gold-light) 0%,var(--gold) 45%,var(--gold-deep) 100%);
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 14px 40px rgba(212,175,55,.30), inset 0 1px 0 rgba(255,255,255,.45);
+    position:relative;overflow:hidden;
+  }
+  .logo::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.35),transparent 55%)}
+  .logo svg{width:38px;height:38px;position:relative;z-index:1;stroke:#0A0A0A}
+  h1{font-size:31px;font-weight:900;margin:0;letter-spacing:-.5px;color:#fff}
+  h1 span{color:var(--gold)}
+  .tagline{margin:9px 0 0;color:var(--muted);font-size:14.5px;font-weight:600}
+
+  /* ---------- platform chips ---------- */
+  .chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:20px 0 4px}
+  .chip{
+    display:flex;align-items:center;gap:7px;
+    background:rgba(255,255,255,.03);
+    border:1px solid rgba(255,255,255,.08);
+    color:var(--text-dim);
+    padding:7px 13px;border-radius:999px;font-size:12.5px;font-weight:700;
+    transition:.25s;
+  }
+  .chip .dot{width:7px;height:7px;border-radius:50%;background:#4A4436}
+  .chip.on{background:rgba(212,175,55,.13);border-color:var(--line-gold);color:var(--gold-light)}
+  .chip.on .dot{background:var(--gold);box-shadow:0 0 0 4px rgba(212,175,55,.15)}
+
+  /* ---------- input card ---------- */
+  .card{
+    background:linear-gradient(180deg,var(--surface-2),#0C0C0C);
+    border:1px solid var(--line-gold);
+    border-radius:var(--radius);
+    padding:16px;
+    margin-top:22px;
+    box-shadow:var(--shadow);
+  }
+  .field{
+    display:flex;align-items:center;gap:10px;
+    background:#0A0A0A;
+    border:1.5px solid var(--line);
+    border-radius:14px;padding:4px 6px 4px 12px;
+    transition:.2s;
+  }
+  .field:focus-within{border-color:var(--gold);box-shadow:0 0 0 4px rgba(212,175,55,.12)}
+  .field input{
+    flex:1;background:none;border:none;outline:none;color:#fff;
+    font-family:inherit;font-size:15px;font-weight:600;
+    padding:13px 4px;min-width:0;direction:ltr;text-align:left;
+  }
+  .field input::placeholder{color:#6B6455;font-weight:600;direction:rtl;text-align:right}
+  .icon-btn{
+    background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.16);border-radius:10px;
+    width:38px;height:38px;display:flex;align-items:center;justify-content:center;
+    color:var(--gold);cursor:pointer;flex-shrink:0;transition:.2s;
+  }
+  .icon-btn:hover{background:rgba(212,175,55,.18);color:var(--gold-light)}
+  .icon-btn svg{width:19px;height:19px}
+
+  .go{
+    width:100%;margin-top:12px;padding:15px;border:none;border-radius:14px;
+    background:linear-gradient(135deg,var(--gold-light) 0%,var(--gold) 50%,var(--gold-deep) 100%);
+    color:#0A0A0A;font-family:inherit;font-size:16.5px;font-weight:900;
+    cursor:pointer;transition:.2s;box-shadow:0 12px 30px rgba(212,175,55,.26);
+    display:flex;align-items:center;justify-content:center;gap:9px;
+  }
+  .go:hover{transform:translateY(-1px);box-shadow:0 16px 36px rgba(212,175,55,.36)}
+  .go:active{transform:translateY(0)}
+  .go:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
+  .go svg{width:20px;height:20px}
+
+  /* ---------- status ---------- */
+  .status{display:none;margin-top:16px}
+  .status.show{display:block}
+  .status .line{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;color:var(--text-dim)}
+  .spinner{
+    width:18px;height:18px;border-radius:50%;flex-shrink:0;
+    border:2.5px solid rgba(212,175,55,.22);border-top-color:var(--gold);
+    animation:spin .8s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .bar{height:6px;border-radius:99px;background:rgba(255,255,255,.07);margin-top:11px;overflow:hidden}
+  .bar > i{display:block;height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,var(--gold-deep),var(--gold-light));transition:width .35s}
+  .hint{font-size:12.5px;color:var(--muted);margin-top:9px;line-height:1.7}
+
+  /* ---------- result ---------- */
+  .result{display:none;margin-top:18px}
+  .result.show{display:block;animation:rise .35s ease}
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .thumb{
+    position:relative;border-radius:16px;overflow:hidden;background:#0D0D0D;
+    aspect-ratio:16/9;border:1px solid var(--line-gold);
+  }
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .thumb .ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#3A3427}
+  .thumb .ph svg{width:54px;height:54px}
+  .badge-dur{
+    position:absolute;bottom:10px;left:10px;background:rgba(5,5,5,.88);
+    color:var(--gold-light);font-size:12px;font-weight:800;padding:4px 10px;border-radius:8px;
+    border:1px solid rgba(212,175,55,.3);
+  }
+  .badge-src{
+    position:absolute;top:10px;right:10px;
+    background:linear-gradient(135deg,var(--gold-light),var(--gold));
+    color:#0A0A0A;font-size:11.5px;font-weight:900;padding:4px 11px;border-radius:8px;
+  }
+  .vtitle{font-size:16px;font-weight:800;margin:14px 0 4px;line-height:1.6;color:#fff}
+  .vmeta{font-size:12.5px;color:var(--muted);font-weight:600}
+
+  .fmt-head{display:flex;align-items:center;justify-content:space-between;margin:20px 0 10px}
+  .fmt-head h3{font-size:14px;font-weight:800;margin:0;color:var(--gold-light)}
+  .fmt-head span{font-size:11.5px;color:var(--muted);font-weight:700}
+  .fmt{
+    display:flex;align-items:center;gap:12px;
+    background:var(--surface);border:1px solid #221D14;
+    border-radius:14px;padding:12px 14px;margin-bottom:9px;transition:.2s;
+  }
+  .fmt:hover{border-color:var(--line-gold);background:#151515}
+  .q{
+    min-width:58px;text-align:center;font-size:12.5px;font-weight:900;
+    background:rgba(212,175,55,.12);color:var(--gold-light);
+    border:1px solid rgba(212,175,55,.32);
+    padding:6px 8px;border-radius:9px;
+  }
+  .q.audio{background:rgba(212,175,55,.06);color:#C9BE9A;border-color:rgba(212,175,55,.18)}
+  .fmt .info{flex:1;min-width:0}
+  .fmt .info b{display:block;font-size:13.5px;font-weight:800;color:#fff}
+  .fmt .info small{font-size:11.5px;color:var(--muted);font-weight:600}
+  .dl{
+    border:none;border-radius:10px;padding:9px 15px;
+    background:linear-gradient(135deg,var(--gold-light),var(--gold));
+    color:#0A0A0A;font-family:inherit;
+    font-size:12.5px;font-weight:900;cursor:pointer;transition:.2s;white-space:nowrap;
+    display:flex;align-items:center;gap:6px;
+    box-shadow:0 6px 16px rgba(212,175,55,.2);
+  }
+  .dl:hover{filter:brightness(1.08)}
+  .dl:disabled{opacity:.6;cursor:progress}
+  .dl svg{width:15px;height:15px}
+  .fmt .prog{height:4px;border-radius:99px;background:rgba(255,255,255,.08);margin-top:8px;overflow:hidden;display:none}
+  .fmt .prog.show{display:block}
+  .fmt .prog > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold-deep),var(--gold-light));transition:width .25s}
+
+  /* ---------- error ---------- */
+  .err{
+    display:none;margin-top:16px;padding:14px 16px;border-radius:14px;
+    background:rgba(228,87,61,.10);border:1px solid rgba(228,87,61,.38);
+    font-size:13.5px;font-weight:700;line-height:1.7;color:#FFC4B8;
+  }
+  .err.show{display:block;animation:rise .3s ease}
+  .err small{display:block;margin-top:6px;color:#E79C8D;font-weight:600;font-size:12px}
+
+  /* ---------- history ---------- */
+  .hist{margin-top:34px;display:none}
+  .hist.show{display:block}
+  .hist h2{font-size:14px;font-weight:800;margin:0 0 12px;color:var(--gold);display:flex;align-items:center;gap:8px}
+  .hist h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(212,175,55,.35),transparent)}
+  .hitem{
+    display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:13px;
+    background:var(--surface);border:1px solid #1E1A13;
+    margin-bottom:8px;cursor:pointer;transition:.2s;
+  }
+  .hitem:hover{background:#151515;border-color:var(--line-gold)}
+  .hitem .hi-ico{
+    width:34px;height:34px;border-radius:10px;background:rgba(212,175,55,.12);
+    border:1px solid rgba(212,175,55,.2);
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--gold);
+  }
+  .hitem .hi-ico svg{width:17px;height:17px}
+  .hitem .hi-t{flex:1;min-width:0}
+  .hitem .hi-t b{display:block;font-size:12.5px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hitem .hi-t small{font-size:11px;color:var(--muted);font-weight:600}
+
+  footer{margin-top:34px;text-align:center;font-size:11.5px;color:#6E6656;line-height:1.9;font-weight:600}
+  footer b{color:var(--gold)}
+
+  .toast{
+    position:fixed;bottom:24px;left:50%;transform:translate(-50%,120%);
+    background:linear-gradient(135deg,var(--gold-light),var(--gold));
+    color:#0A0A0A;padding:12px 22px;border-radius:12px;
+    font-size:13px;font-weight:900;transition:transform .3s,opacity .3s;z-index:99;
+    opacity:0;pointer-events:none;
+    box-shadow:0 12px 34px rgba(0,0,0,.6);max-width:88vw;text-align:center;
+  }
+  .toast.show{transform:translate(-50%,0);opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/>
+      </svg>
+    </div>
+    <h1>لينك <span>تحميل</span></h1>
+    <p class="tagline">الصق أي لينك فيديو… ونزّله على جهازك</p>
+    <div class="chips" id="chips">
+      <div class="chip" data-p="youtube"><i class="dot"></i>يوتيوب</div>
+      <div class="chip" data-p="tiktok"><i class="dot"></i>تيك توك</div>
+      <div class="chip" data-p="facebook"><i class="dot"></i>فيسبوك</div>
+      <div class="chip" data-p="instagram"><i class="dot"></i>إنستجرام</div>
+      <div class="chip" data-p="telegram"><i class="dot"></i>تليجرام</div>
+      <div class="chip" data-p="snapchat"><i class="dot"></i>سناب شات</div>
+    </div>
+  </header>
+
+  <div class="card">
+    <div class="field">
+      <input id="url" type="url" inputmode="url" autocomplete="off" spellcheck="false"
+             placeholder="الصق اللينك هنا">
+      <button class="icon-btn" id="paste" title="لصق">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+        </svg>
+      </button>
+    </div>
+    <button class="go" id="go">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>
+      </svg>
+      استخراج الفيديو
+    </button>
+
+    <div class="status" id="status">
+      <div class="line"><span class="spinner"></span><span id="statusText">جاري قراءة اللينك…</span></div>
+      <div class="bar"><i id="barFill"></i></div>
+      <div class="hint" id="statusHint">الفيديوهات الطويلة على يوتيوب بتاخد وقت أطول شوية في التحضير.</div>
+    </div>
+
+    <div class="err" id="err"></div>
+  </div>
+
+  <div class="result" id="result">
+    <div class="thumb" id="thumb"></div>
+    <div class="vtitle" id="vtitle"></div>
+    <div class="vmeta" id="vmeta"></div>
+    <div class="fmt-head">
+      <h3>الجودات المتاحة</h3>
+      <span id="fmtCount"></span>
+    </div>
+    <div id="fmts"></div>
+  </div>
+
+  <div class="hist" id="hist">
+    <h2>آخر اللي نزّلته</h2>
+    <div id="histList"></div>
+  </div>
+
+  <footer>
+    التحميل بيتم عن طريق خدمة استخراج خارجية، فاللينك اللي بتلصقه بيتبعت لها.<br>
+    <b>لينك تحميل</b> — نزّل اللي أنت محتاجه واحترم حقوق أصحاب المحتوى.
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+  var API = "https://gendownload.com/api/extract";
+  var COBALT = ["https://cobaltapi.cjs.nz/"];
+  var state = { data:null, url:"", t0:0, timer:null };
+
+  var $ = function(id){ return document.getElementById(id); };
+  var urlEl=$("url"), goEl=$("go"), statusEl=$("status"), statusText=$("statusText"),
+      statusHint=$("statusHint"), barFill=$("barFill"), errEl=$("err"),
+      resultEl=$("result"), thumbEl=$("thumb"), vtitleEl=$("vtitle"),
+      vmetaEl=$("vmeta"), fmtsEl=$("fmts"), fmtCountEl=$("fmtCount"),
+      histEl=$("hist"), histListEl=$("histList"), toastEl=$("toast");
+
+  /* ---------------- helpers ---------------- */
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastEl._t);
+    toastEl._t = setTimeout(function(){ toastEl.classList.remove("show"); }, 2600);
+  }
+  function detect(u){
+    u = (u||"").toLowerCase();
+    if(/youtu\.?be|youtube\.com/.test(u)) return "youtube";
+    if(/tiktok\.com/.test(u)) return "tiktok";
+    if(/facebook\.com|fb\.watch|fb\.me/.test(u)) return "facebook";
+    if(/instagram\.com|instagr\.am/.test(u)) return "instagram";
+    if(/t\.me\/|telegram\./.test(u)) return "telegram";
+    if(/snapchat\.com/.test(u)) return "snapchat";
+    return "other";
+  }
+  var NAMES = {youtube:"يوتيوب",tiktok:"تيك توك",facebook:"فيسبوك",instagram:"إنستجرام",
+               telegram:"تليجرام",snapchat:"سناب شات",other:"لينك"};
+  function highlight(p){
+    Array.prototype.forEach.call(document.querySelectorAll(".chip"), function(c){
+      c.classList.toggle("on", c.dataset.p === p);
+    });
+  }
+  function fmtSize(b){
+    if(!b || isNaN(b)) return "";
+    var mb = b/1048576;
+    return mb >= 1 ? (mb.toFixed(1)+" ميجا") : (Math.round(b/1024)+" كيلو");
+  }
+  function fmtDur(s){
+    if(!s || isNaN(s)) return "";
+    s = Math.round(s);
+    var h = Math.floor(s/3600), m = Math.floor((s%3600)/60), ss = s%60;
+    var pad = function(n){ return n<10 ? "0"+n : ""+n; };
+    return h ? (h+":"+pad(m)+":"+pad(ss)) : (m+":"+pad(ss));
+  }
+  function safeName(t, ext){
+    var n = (t||"video").replace(/[\\/:*?"<>|\n\r\t]+/g," ").replace(/\s+/g," ").trim().slice(0,70);
+    if(!n) n = "video";
+    return n + "." + (ext || "mp4");
+  }
+  function esc(s){
+    return String(s==null?"":s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+
+  /* ---------------- status ---------------- */
+  function startStatus(){
+    state.t0 = Date.now();
+    statusEl.classList.add("show");
+    errEl.classList.remove("show");
+    resultEl.classList.remove("show");
+    statusText.textContent = "جاري قراءة اللينك…";
+    statusHint.textContent = "الفيديوهات الطويلة على يوتيوب بتاخد وقت أطول شوية في التحضير.";
+    barFill.style.width = "8%";
+    clearInterval(state.timer);
+    state.timer = setInterval(function(){
+      var s = Math.round((Date.now()-state.t0)/1000);
+      var pct = Math.min(92, 8 + s*2.2);
+      barFill.style.width = pct.toFixed(0)+"%";
+      if(s > 6 && s <= 20){
+        statusText.textContent = "بنجيب بيانات الفيديو… (" + s + "ث)";
+        barFill.style.width = Math.min(60, 15+s*2)+"%";
+      } else if(s > 20){
+        statusText.textContent = "لسه بيفك اللينك… استحمل شوية (" + s + "ث)";
+        barFill.style.width = Math.min(90, 45+(s-20)*1.2)+"%";
+      }
+    }, 900);
+  }
+  function stopStatus(ok){
+    clearInterval(state.timer);
+    if(ok){ barFill.style.width = "100%"; setTimeout(function(){ statusEl.classList.remove("show"); }, 320); }
+    else { statusEl.classList.remove("show"); }
+  }
+  function fail(msg, sub){
+    stopStatus(false);
+    errEl.innerHTML = esc(msg) + (sub ? "<small>"+esc(sub)+"</small>" : "");
+    errEl.classList.add("show");
+  }
+
+  /* ---------------- extract ---------------- */
+  function extract(u){
+    var ctl = new AbortController();
+    var to = setTimeout(function(){ ctl.abort(); }, 95000);
+    return fetch(API, {
+      method:"POST",
+      headers:{"Content-Type":"application/json","Accept":"application/json"},
+      body: JSON.stringify({url:u}),
+      signal: ctl.signal
+    }).then(function(r){
+      clearTimeout(to);
+      return r.text().then(function(t){
+        var d;
+        try { d = JSON.parse(t); } catch(e){ throw new Error("رد غير مفهوم من الخدمة"); }
+        if(!r.ok) throw new Error((d && d.error && (d.error.message||d.error.code)) || ("الخدمة ردت بخطأ "+r.status));
+        if(!d || !d.formats || !d.formats.length) throw new Error("مفيش جودات متاحة للينك ده");
+        return d;
+      });
+    });
+  }
+
+  /* cobalt fallback: single file */
+  function extractCobalt(u){
+    var ctl = new AbortController();
+    var to = setTimeout(function(){ ctl.abort(); }, 30000);
+    return fetch(COBALT[0], {
+      method:"POST",
+      headers:{"Content-Type":"application/json","Accept":"application/json"},
+      body: JSON.stringify({url:u, videoQuality:"720"}),
+      signal: ctl.signal
+    }).then(function(r){ clearTimeout(to); return r.json(); }).then(function(d){
+      if(d.status === "tunnel" || d.status === "redirect"){
+        return { title:"فيديو", source:detect(u), formats:[{label:"أفضل جودة", type:"video", ext:"mp4", url:d.url}] };
+      }
+      throw new Error((d.error && (d.error.code||d.error)) || "فشل");
+    });
+  }
+
+  function run(){
+    var u = (urlEl.value||"").trim();
+    if(!u){ toast("الصق اللينك الأول"); urlEl.focus(); return; }
+    if(!/^https?:\/\//i.test(u)){ u = "https://" + u; urlEl.value = u; }
+    state.url = u;
+    highlight(detect(u));
+    goEl.disabled = true;
+    startStatus();
+
+    extract(u).then(function(d){
+      stopStatus(true);
+      render(d, u);
+      saveHistory(d, u);
+    }).catch(function(e){
+      // fallback
+      statusText.textContent = "بنجرب طريقة تانية…";
+      return extractCobalt(u).then(function(d){
+        stopStatus(true);
+        render(d, u);
+        saveHistory(d, u);
+      }).catch(function(){
+        var m = (e && e.name === "AbortError")
+          ? "الخدمة اتأخرت في الرد. جرّب تاني، ولو فيديو طويل ممكن تحتاج وقت أطول."
+          : "معرفتش أستخرج الفيديو من اللينك ده.";
+        fail(m, "اتأكد إن اللينك شغال ومفتوح للعامة، وإنه لينك فيديو مش صفحة. لو المشكلة فضلت، جرّب لينك تاني.");
+      });
+    }).then(function(){ goEl.disabled = false; });
+  }
+
+  /* ---------------- render ---------------- */
+  function render(d, u){
+    state.data = d;
+    var src = (d.source || detect(u) || "").toLowerCase();
+    highlight(src);
+
+    // thumbnail
+    var th = d.thumbnail || "";
+    thumbEl.innerHTML =
+      (th ? '<img src="'+esc(th)+'" alt="" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">'
+          : '<div class="ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M10 9l5 3-5 3z" fill="currentColor" stroke="none"/></svg></div>') +
+      '<span class="badge-src">'+ esc(NAMES[src] || "فيديو") +'</span>' +
+      (d.duration ? '<span class="badge-dur">'+ fmtDur(d.duration) +'</span>' : '');
+
+    vtitleEl.textContent = d.title || "فيديو من غير عنوان";
+    var meta = [];
+    if(d.author) meta.push(d.author);
+    if(d.views) meta.push(Number(d.views).toLocaleString("ar-EG") + " مشاهدة");
+    if(d.duration) meta.push(fmtDur(d.duration));
+    vmetaEl.textContent = meta.join(" · ");
+
+    // formats: videos first (desc by label), then audio
+    var _sz = (d.formats||[]).map(function(x){ return x.filesize || 0; });
+    var _uniform = _sz.length > 1 && _sz.every(function(x){ return x === _sz[0]; });
+    var list = (d.formats||[]).slice();
+    list.sort(function(a,b){
+      var ta = (a.type==="audio")?1:0, tb=(b.type==="audio")?1:0;
+      if(ta!==tb) return ta-tb;
+      return (parseInt(b.label)||0) - (parseInt(a.label)||0);
+    });
+    fmtCountEl.textContent = list.length + " جودة";
+    fmtsEl.innerHTML = "";
+    list.forEach(function(f, i){
+      var isAudio = f.type === "audio";
+      var row = document.createElement("div");
+      row.className = "fmt";
+      var size = _uniform ? "" : fmtSize(f.filesize);
+      row.innerHTML =
+        '<span class="q'+(isAudio?' audio':'')+'">'+ esc(isAudio ? "صوت" : (f.label||"جودة")) +'</span>' +
+        '<div class="info"><b>'+ esc(isAudio ? "ملف صوتي" : "فيديو " + (f.label||"")) +'</b>' +
+          '<small>'+ esc((f.ext||"mp4").toUpperCase()) + (size ? " · "+size : "") +'</small>' +
+          '<div class="prog"><i></i></div>' +
+        '</div>' +
+        '<button class="dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>تحميل</button>';
+      var btn = row.querySelector(".dl");
+      var prog = row.querySelector(".prog");
+      var fill = row.querySelector(".prog > i");
+      btn.addEventListener("click", function(){
+        download(f, d.title, btn, prog, fill);
+      });
+      fmtsEl.appendChild(row);
+    });
+
+    resultEl.classList.add("show");
+    resultEl.scrollIntoView({behavior:"smooth", block:"nearest"});
+  }
+
+  /* ---------------- download ---------------- */
+  function download(f, title, btn, prog, fill){
+    if(!f.url){ toast("اللينك مش متاح"); return; }
+    // الخدمة بترجّع الملف بـ Content-Disposition: attachment،
+    // ففتح اللينك مباشرة هو أضمن طريقة للتنزيل على الموبايل والكمبيوتر.
+    btn.disabled = true;
+    var old = btn.innerHTML;
+    btn.innerHTML = "بيبدأ…";
+    var opened = false;
+    try {
+      var a = document.createElement("a");
+      a.href = f.url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      opened = true;
+    } catch(e){ opened = false; }
+    if(!opened){
+      try { window.location.href = f.url; opened = true; } catch(e){}
+    }
+    if(opened){
+      toast("بدأ التنزيل — هتلاقي الملف في مجلد التنزيلات");
+      btn.innerHTML = "تم ✓";
+      setTimeout(function(){ btn.disabled=false; btn.innerHTML=old; }, 2600);
+    } else {
+      btn.disabled = false; btn.innerHTML = old;
+      toast("مقدرتش أبدأ التنزيل — جرّب تفتح اللينك في متصفح تاني");
+    }
+  }
+
+  /* ---------------- history ---------------- */
+  var HKEY = "linktahmil.history.v1";
+  function loadHistory(){
+    try { return JSON.parse(localStorage.getItem(HKEY) || "[]"); } catch(e){ return []; }
+  }
+  function saveHistory(d, u){
+    var h = loadHistory();
+    h = h.filter(function(x){ return x.u !== u; });
+    h.unshift({
+      u:u, t:(d.title||"فيديو").slice(0,90), s:(d.source||detect(u)),
+      d:Date.now()
+    });
+    h = h.slice(0,10);
+    try { localStorage.setItem(HKEY, JSON.stringify(h)); } catch(e){}
+    renderHistory();
+  }
+  function renderHistory(){
+    var h = loadHistory();
+    if(!h.length){ histEl.classList.remove("show"); return; }
+    histEl.classList.add("show");
+    histListEl.innerHTML = "";
+    h.forEach(function(x){
+      var el = document.createElement("div");
+      el.className = "hitem";
+      el.innerHTML =
+        '<span class="hi-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg></span>' +
+        '<div class="hi-t"><b>'+ esc(x.t) +'</b><small>'+ esc(NAMES[x.s]||"لينك") +' · '+ new Date(x.d).toLocaleDateString("ar-EG") +'</small></div>';
+      el.addEventListener("click", function(){
+        urlEl.value = x.u;
+        highlight(detect(x.u));
+        run();
+      });
+      histListEl.appendChild(el);
+    });
+  }
+
+  /* ---------------- wiring ---------------- */
+  goEl.addEventListener("click", run);
+  urlEl.addEventListener("keydown", function(e){ if(e.key === "Enter") run(); });
+  urlEl.addEventListener("input", function(){
+    var p = detect(urlEl.value);
+    highlight(p === "other" ? "" : p);
+  });
+  $("paste").addEventListener("click", function(){
+    if(navigator.clipboard && navigator.clipboard.readText){
+      navigator.clipboard.readText().then(function(t){
+        if(t){ urlEl.value = t.trim(); highlight(detect(t)); }
+      }).catch(function(){ urlEl.focus(); toast("الصق اللينك يدوي (Ctrl+V)"); });
+    } else { urlEl.focus(); }
+  });
+  renderHistory();
+})();
+</script>
+</body>
+</html>
